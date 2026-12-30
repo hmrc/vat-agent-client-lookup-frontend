@@ -19,12 +19,18 @@ import uk.gov.hmrc.DefaultBuildSettings.*
 
 
 val appName = "vat-agent-client-lookup-frontend"
-
-val bootstrapPlayVersion       = "10.7.1"
-val playFrontendHmrc           = "13.13.0"
+val scalaVer  = "2.13.18"
+val bootstrapPlayVersion       = "10.10.0"
+val playFrontendHmrc           = "13.19.0"
 val mockitoVersion             = "3.2.10.0"
 val scalaMockVersion           = "7.5.5"
 val domainVersion              = "11.0.0"
+val logbackVersion  = "1.6.10"
+val jacksonDatabindVersion  = "2.22.4"
+val jsonwebtokenVersion = "0.13.0"
+val rabbitmqVersion = "5.39.0"
+val nettyVersion = "4.2.22.Final"
+val guavaVersion = "33.8.0-jre"
 
 val compile = Seq(
   ws,
@@ -82,9 +88,21 @@ lazy val microservice = Project(appName, file("."))
   .settings(
     Test / Keys.fork := true,
     Test / javaOptions += "-Dlogger.resource=logback-test.xml",
-    scalaVersion := "2.13.18",
+    scalaVersion := scalaVer,
     majorVersion := 1,
     libraryDependencies ++= appDependencies,
+    excludeDependencies ++= Seq(
+      ExclusionRule("io.jsonwebtoken", "jjwt-impl")
+    ),
+    dependencyOverrides ++= Seq(
+      "ch.qos.logback" % "logback-core" % logbackVersion,
+      "ch.qos.logback" % "logback-classic" % logbackVersion,
+      "com.fasterxml.jackson.core" % "jackson-databind" % jacksonDatabindVersion,
+      "com.rabbitmq"    % "amqp-client"      % rabbitmqVersion,
+      "io.netty"        % "netty-codec-base" % nettyVersion,
+      "io.netty"        % "netty-handler"    % nettyVersion,
+      "com.google.guava" % "guava" % guavaVersion
+    ),
     retrieveManaged := true,
     routesGenerator := InjectedRoutesGenerator,
       routesImport := Seq.empty,
